@@ -17,15 +17,14 @@ use wgc::{
     new_item_with_picker, Wgc, WgcError, WgcSettings,
 };
 
-const INTERVAL: Duration = Duration::from_secs(15);
-
-/// Handle ของ owner window (เช่น จาก `WebviewWindow::hwnd().0 as isize`) — ส่งเป็น isize เพื่อหลีกเลี่ยง
-/// การ mismatch ระหว่างเวอร์ชัน `windows` ของ Tauri กับของ `wgc`
+/// Owner window handle (e.g. from `WebviewWindow::hwnd().0 as isize`) — passed as `isize` to avoid
+/// version mismatches between Tauri's `windows` crate and `wgc`'s.
 pub fn capture_thread_main(
     app: AppHandle,
     owner_hwnd_bits: isize,
     stop: Arc<AtomicBool>,
     tid_tx: std::sync::mpsc::Sender<u32>,
+    interval: Duration,
 ) {
     let owner = HWND(owner_hwnd_bits as *mut std::ffi::c_void);
 
@@ -33,10 +32,10 @@ pub fn capture_thread_main(
     let _ = tid_tx.send(tid);
 
     let hr = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
-    // เฉพาะ S_OK (0) — ถ้าเป็น S_FALSE แปลว่า COM ถูก init บนเธรดนี้แล้ว ห้าม CoUninitialize ซ้ำ
+    // Only S_OK (0): S_FALSE means COM was already initialized on this thread — do not CoUninitialize twice.
     let should_uninitialize = hr.is_ok() && hr.0 == 0;
 
-    let outcome = run_capture(&app, owner, &stop);
+    let outcome = run_capture(&app, owner, &stop, interval);
 
     if should_uninitialize {
         unsafe {
@@ -49,13 +48,18 @@ pub fn capture_thread_main(
     }
 }
 
-fn run_capture(app: &AppHandle, owner: HWND, stop: &Arc<AtomicBool>) -> Result<(), String> {
+fn run_capture(
+    app: &AppHandle,
+    owner: HWND,
+    stop: &Arc<AtomicBool>,
+    interval: Duration,
+) -> Result<(), String> {
     if !is_wgc_supported().map_err(|e| e.to_string())? {
-        return Err("ระบบไม่รองรับ Windows Graphics Capture".into());
+        return Err("this system does not support Windows Graphics Capture".into());
     }
 
     let item = new_item_with_picker(Some(owner)).map_err(|e| match e {
-        WgcError::NoItemSelected => "ยกเลิกการเลือกหน้าต่างหรือจอ".to_string(),
+        WgcError::NoItemSelected => "window or display selection was cancelled".to_string(),
         WgcError::WindowsError(err) => err.to_string(),
     })?;
 
@@ -65,19 +69,19 @@ fn run_capture(app: &AppHandle, owner: HWND, stop: &Arc<AtomicBool>) -> Result<(
     };
     let os_throttles = is_min_update_interval_configurable().unwrap_or(false);
     if os_throttles {
-        settings.min_update_interval = Some(INTERVAL);
+        settings.min_update_interval = Some(interval);
     }
 
     let wgc = Wgc::new(item, settings).map_err(|e| e.to_string())?;
 
-    let mut last_emit = Instant::now() - INTERVAL - Duration::from_secs(1);
+    let mut last_emit = Instant::now() - interval - Duration::from_secs(1);
 
     for frame in wgc {
         if stop.load(Ordering::SeqCst) {
             break;
         }
         let frame = frame.map_err(|e| e.to_string())?;
-        if !os_throttles && last_emit.elapsed() < INTERVAL {
+        if !os_throttles && last_emit.elapsed() < interval {
             continue;
         }
         last_emit = Instant::now();
@@ -85,7 +89,7 @@ fn run_capture(app: &AppHandle, owner: HWND, stop: &Arc<AtomicBool>) -> Result<(
         let size = frame.size().map_err(|e| e.to_string())?;
         let pixels = frame.read_pixels(None).map_err(|e| e.to_string())?;
         let img = image::ImageBuffer::<image::Rgba<u8>, Vec<u8>>::from_raw(size.width, size.height, pixels)
-            .ok_or_else(|| "ขนาดบัฟเฟอร์ไม่ตรงกับภาพ".to_string())?;
+            .ok_or_else(|| "buffer size does not match image dimensions".to_string())?;
 
         let mut png_bytes = Vec::new();
         DynamicImage::ImageRgba8(img)

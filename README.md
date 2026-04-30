@@ -1,52 +1,52 @@
-# โปรเจกต์ Tauri + React + TypeScript
+# Tauri + React + TypeScript
 
-โปรเจกต์นี้ถูก scaffold ด้วย `create-tauri-app` และปรับ UI เป็น `React + TypeScript` พร้อม **Tailwind CSS v4** (`@tailwindcss/vite`) เหมาะสำหรับเริ่มพัฒนา Desktop App ที่ใช้ React บน Tauri และ backend ฝั่ง Rust
+This project was scaffolded with `create-tauri-app` and uses `React + TypeScript` with **Tailwind CSS v4** (`@tailwindcss/vite`) as a starting point for a desktop app with a React frontend, Tauri shell, and Rust backend.
 
-สไตล์ใช้ utility ของ Tailwind ใน `src/App.tsx` และนำเข้า `@import "tailwindcss"` ใน `src/styles.css`
+Styles use Tailwind utilities in `src/App.tsx` and `@import "tailwindcss"` in `src/styles.css`.
 
-## สิ่งที่ต้องติดตั้งก่อน (Prerequisites)
+## Prerequisites
 
-1. **Node.js** (แนะนำเวอร์ชัน LTS)
-2. **Rust toolchain** (จำเป็นสำหรับรัน Tauri desktop)
-   - ติดตั้งจาก [rustup.rs](https://www.rust-lang.org/tools/install)
-3. **เครื่องมือที่ Tauri ต้องใช้ตาม OS**
-   - ตรวจสอบจาก [Tauri Prerequisites](https://tauri.app/start/prerequisites/)
+1. **Node.js** (LTS recommended)
+2. **Rust toolchain** (required to run the Tauri desktop app)
+   - Install from [rustup.rs](https://www.rust-lang.org/tools/install)
+3. **OS-specific tools Tauri needs**
+   - See [Tauri Prerequisites](https://tauri.app/start/prerequisites/)
 
-> หมายเหตุ: ในเครื่องนี้ยังไม่พบ Rust ใน `$PATH` จึงยังรัน `npm run tauri dev` ไม่ได้จนกว่าจะติดตั้ง Rust ก่อน
+> Note: if Rust is not on `$PATH`, `npm run tauri dev` will not work until Rust is installed.
 
-## วิธีใช้งานเบื้องต้น
+## Quick start
 
-### 1) ติดตั้ง dependencies
+### 1) Install dependencies
 
 ```bash
 npm install
 ```
 
-### 2) รันโหมดพัฒนา (Desktop)
+### 2) Run in development (desktop)
 
 ```bash
 npm run tauri dev
 ```
 
-คำสั่งนี้จะเปิดแอป Tauri พร้อม hot reload ของฝั่ง frontend
+This launches the Tauri app with frontend hot reload.
 
-### 3) สร้างไฟล์สำหรับ production
+### 3) Production build
 
 ```bash
 npm run tauri build
 ```
 
-หลัง build เสร็จ จะได้ไฟล์แอปในโฟลเดอร์ `src-tauri/target/release`
+After a successful build, the app binaries are under `src-tauri/target/release`.
 
-## โครงสร้างสำคัญของโปรเจกต์
+## Project layout
 
-- `src/` โค้ด frontend (React + TypeScript)
-- `src-tauri/` โค้ด Rust และ config ของ Tauri
-- `src-tauri/tauri.conf.json` ตั้งค่าชื่อแอป, ไอคอน, bundle และพฤติกรรมของแอป
+- `src/` — frontend (React + TypeScript)
+- `src-tauri/` — Rust code and Tauri configuration
+- `src-tauri/tauri.conf.json` — app name, icons, bundle, and behavior
 
-## คำสั่งที่ใช้บ่อย
+## Common commands
 
-- `npm run dev` รันเฉพาะเว็บฝั่ง Vite
-- `npm run build` build frontend
-- `npm run tauri dev` รัน desktop app ระหว่างพัฒนา
-- `npm run tauri build` build desktop app สำหรับแจกจ่าย
+- `npm run dev` — Vite dev server only (web)
+- `npm run build` — build frontend assets
+- `npm run tauri dev` — desktop app during development
+- `npm run tauri build` — desktop app for distribution
