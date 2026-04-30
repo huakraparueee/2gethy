@@ -1,6 +1,8 @@
 # โปรเจกต์ Tauri + React + TypeScript
 
-โปรเจกต์นี้ถูก scaffold ด้วย `create-tauri-app` และปรับ UI เป็น `React + TypeScript` เหมาะสำหรับเริ่มพัฒนา Desktop App ที่ใช้ React บน Tauri และ backend ฝั่ง Rust
+โปรเจกต์นี้ถูก scaffold ด้วย `create-tauri-app` และปรับ UI เป็น `React + TypeScript` พร้อม **Tailwind CSS v4** (`@tailwindcss/vite`) เหมาะสำหรับเริ่มพัฒนา Desktop App ที่ใช้ React บน Tauri และ backend ฝั่ง Rust
+
+สไตล์ใช้ utility ของ Tailwind ใน `src/App.tsx` และนำเข้า `@import "tailwindcss"` ใน `src/styles.css`
 
 ## สิ่งที่ต้องติดตั้งก่อน (Prerequisites)
 
